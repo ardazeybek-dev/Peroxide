@@ -65,3 +65,19 @@ fn test_division_by_higher_degree() {
     assert_eq!(q.eval(5), 0f64);
     assert_eq!(r.coef, vec![1f64, 2f64]);
 }
+
+#[test]
+fn test_legendre_polynomial() {
+    assert_eq!(legendre_polynomial(0).coef, vec![1f64]);
+    assert_eq!(legendre_polynomial(1).coef, vec![1f64, 0f64]);
+    assert_eq!(legendre_polynomial(2).coef, vec![1.5, 0f64, -0.5]);
+    assert_eq!(legendre_polynomial(3).coef, vec![2.5, 0f64, -1.5, 0f64]);
+
+    // P_n(1) = 1 and P_n(-1) = (-1)^n
+    for n in 0..20 {
+        let p = legendre_polynomial(n);
+        assert_eq!(p.coef.len(), n + 1);
+        assert!((p.eval(1) - 1f64).abs() < 1e-9);
+        assert!((p.eval(-1) - (-1f64).powi(n as i32)).abs() < 1e-9);
+    }
+}
