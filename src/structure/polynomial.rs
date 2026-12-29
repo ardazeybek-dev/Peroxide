@@ -597,17 +597,20 @@ pub fn lagrange_polynomial(node_x: Vec<f64>, node_y: Vec<f64>) -> Polynomial {
 /// # Description
 /// : Generate `n`-th order of Legendre polynomial
 pub fn legendre_polynomial(n: usize) -> Polynomial {
+    let mut prev = Polynomial::new(vec![1f64]); // 1
+    let mut curr = Polynomial::new(vec![1f64, 0f64]); // x
+
     match n {
-        0 => poly(vec![1f64]),       // 1
-        1 => poly(vec![1f64, 0f64]), // x
-        2 => poly(vec![1.5, 0f64, -0.5]),
-        3 => poly(vec![2.5, 0f64, -1.5, 0f64]),
+        0 => prev,
+        1 => curr,
         _ => {
-            let k = n - 1;
-            let k_f64 = k as f64;
-            ((2f64 * k_f64 + 1f64) * poly(vec![1f64, 0f64]) * legendre_polynomial(k)
-                - k_f64 * legendre_polynomial(k - 1))
-                / (k_f64 + 1f64)
+            for idx in 1..n {
+                let k = idx as f64;
+                std::mem::swap(&mut prev, &mut curr);
+                curr = ((2f64 * k + 1f64) * poly(vec![1f64, 0f64]) * prev.clone() - k * curr)
+                    / (k + 1f64);
+            }
+            curr
         }
     }
 }
